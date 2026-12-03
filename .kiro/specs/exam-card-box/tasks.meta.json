@@ -1,0 +1,194 @@
+{
+  "pbtResults": {
+    "2.2 Write property test for initial box state": {
+      "status": "passed",
+      "lastRunTimestamp": 1796300291992
+    }
+  },
+  "executionHistory": {
+    "1. Scaffold project and shared types": [
+      {
+        "executionId": "d633fdfe-55f9-4ada-95d8-d3a6b06285f8",
+        "chatSessionId": "sess_f9de224c-10f3-4aa7-b55b-df12a7c74fae",
+        "timestamp": 1796288581379
+      },
+      {
+        "executionId": "d633fdfe-55f9-4ada-95d8-d3a6b06285f8",
+        "chatSessionId": "sess_f9de224c-10f3-4aa7-b55b-df12a7c74fae",
+        "timestamp": 1796294566494
+      }
+    ],
+    "2.1 Implement `initBoxState`, `isDue`, `selectDueCards`, `recordAnswer`, `summarize`": [
+      {
+        "executionId": "c2498448-8024-4493-b334-35a778dbb584",
+        "chatSessionId": "sess_69f0dc67-8e1b-4847-a9ce-d92ec758212f",
+        "timestamp": 1796299269884
+      },
+      {
+        "executionId": "c2498448-8024-4493-b334-35a778dbb584",
+        "chatSessionId": "sess_69f0dc67-8e1b-4847-a9ce-d92ec758212f",
+        "timestamp": 1796299316664
+      }
+    ],
+    "2. Implement Quiz_Engine (`lib/quiz-engine.ts`)": [
+      {
+        "executionId": "c2498448-8024-4493-b334-35a778dbb584",
+        "chatSessionId": "sess_69f0dc67-8e1b-4847-a9ce-d92ec758212f",
+        "timestamp": 1796299316991
+      }
+    ],
+    "3.1 Implement `serialize`, `deserialize`, `save`, `load`, `removeStudySet`": [
+      {
+        "executionId": "629de057-c331-408a-8f7d-ab3c8ee57c70",
+        "chatSessionId": "sess_770db42a-225f-429e-aa4a-295a2a325027",
+        "timestamp": 1796299416636
+      },
+      {
+        "executionId": "629de057-c331-408a-8f7d-ab3c8ee57c70",
+        "chatSessionId": "sess_770db42a-225f-429e-aa4a-295a2a325027",
+        "timestamp": 1796299464415
+      }
+    ],
+    "3. Implement Progress_Store (`lib/progress-store.ts`)": [
+      {
+        "executionId": "629de057-c331-408a-8f7d-ab3c8ee57c70",
+        "chatSessionId": "sess_770db42a-225f-429e-aa4a-295a2a325027",
+        "timestamp": 1796299464844
+      }
+    ],
+    "4.1 Implement `extractFromPdf`, `extractFromPptx`, `processInput`": [
+      {
+        "executionId": "36fcf3c8-45d0-4999-a87e-f5ef613a5956",
+        "chatSessionId": "sess_57ebb4f3-9172-4495-8346-90fbc9ff4c6c",
+        "timestamp": 1796299493744
+      },
+      {
+        "executionId": "36fcf3c8-45d0-4999-a87e-f5ef613a5956",
+        "chatSessionId": "sess_57ebb4f3-9172-4495-8346-90fbc9ff4c6c",
+        "timestamp": 1796299550058
+      }
+    ],
+    "4. Implement Input_Handler (`lib/input-handler.ts`)": [
+      {
+        "executionId": "36fcf3c8-45d0-4999-a87e-f5ef613a5956",
+        "chatSessionId": "sess_57ebb4f3-9172-4495-8346-90fbc9ff4c6c",
+        "timestamp": 1796299550503
+      }
+    ],
+    "5.1 Implement `buildPrompt`, `validateStudySet`, `generateStudySet`": [
+      {
+        "executionId": "29bf4230-40f1-41a4-8c73-bc99d5952e94",
+        "chatSessionId": "sess_b3a732dc-d1a4-4960-8315-609281272254",
+        "timestamp": 1796299574872
+      },
+      {
+        "executionId": "29bf4230-40f1-41a4-8c73-bc99d5952e94",
+        "chatSessionId": "sess_b3a732dc-d1a4-4960-8315-609281272254",
+        "timestamp": 1796299628113
+      }
+    ],
+    "5. Implement Generator (`lib/generator.ts`)": [
+      {
+        "executionId": "29bf4230-40f1-41a4-8c73-bc99d5952e94",
+        "chatSessionId": "sess_b3a732dc-d1a4-4960-8315-609281272254",
+        "timestamp": 1796299628394
+      }
+    ],
+    "6. Implement API route (`app/api/generate/route.ts`)": [
+      {
+        "executionId": "433aaa44-a127-4240-847f-e78db1076617",
+        "chatSessionId": "sess_6805e130-9453-48b6-8559-40a2d88df00c",
+        "timestamp": 1796299779452
+      },
+      {
+        "executionId": "433aaa44-a127-4240-847f-e78db1076617",
+        "chatSessionId": "sess_6805e130-9453-48b6-8559-40a2d88df00c",
+        "timestamp": 1796299842643
+      }
+    ],
+    "2.2 Write property test for initial box state": [
+      {
+        "executionId": "ee9d09df-1fd0-4f5b-bfad-c9a33ab6c1eb",
+        "chatSessionId": "sess_141b72a8-0e6e-45e2-810c-6a7eca97758d",
+        "timestamp": 1796300257520
+      },
+      {
+        "executionId": "ee9d09df-1fd0-4f5b-bfad-c9a33ab6c1eb",
+        "chatSessionId": "sess_141b72a8-0e6e-45e2-810c-6a7eca97758d",
+        "timestamp": 1796300307475
+      }
+    ],
+    "7. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "d85a977a-dfcc-4c35-b57f-bea09a2cc737",
+        "chatSessionId": "sess_eafcae9b-da89-4c32-9064-aeb47815ac51",
+        "timestamp": 1796300359310
+      },
+      {
+        "executionId": "d85a977a-dfcc-4c35-b57f-bea09a2cc737",
+        "chatSessionId": "sess_eafcae9b-da89-4c32-9064-aeb47815ac51",
+        "timestamp": 1796300393140
+      }
+    ],
+    "8.1 Create the app shell, input view, and state handling": [
+      {
+        "executionId": "af407874-713f-4bea-86a7-e1b88b618c7a",
+        "chatSessionId": "sess_d9ff9f01-7515-4f41-9453-87831d524a24",
+        "timestamp": 1796300483757
+      },
+      {
+        "executionId": "73e381e0-bc37-4949-8812-33d0fe2e76d3",
+        "chatSessionId": "sess_81082f68-2df7-4a25-99ac-6757e34f0327",
+        "timestamp": 1796300892791
+      },
+      {
+        "executionId": "73e381e0-bc37-4949-8812-33d0fe2e76d3",
+        "chatSessionId": "sess_81082f68-2df7-4a25-99ac-6757e34f0327",
+        "timestamp": 1796301019818
+      }
+    ],
+    "8.2 Create Notes and Cheat Sheet views": [
+      {
+        "executionId": "73e381e0-bc37-4949-8812-33d0fe2e76d3",
+        "chatSessionId": "sess_81082f68-2df7-4a25-99ac-6757e34f0327",
+        "timestamp": 1796301043781
+      },
+      {
+        "executionId": "73e381e0-bc37-4949-8812-33d0fe2e76d3",
+        "chatSessionId": "sess_81082f68-2df7-4a25-99ac-6757e34f0327",
+        "timestamp": 1796301227892
+      }
+    ],
+    "8.3 Create Quiz view": [
+      {
+        "executionId": "73e381e0-bc37-4949-8812-33d0fe2e76d3",
+        "chatSessionId": "sess_81082f68-2df7-4a25-99ac-6757e34f0327",
+        "timestamp": 1796301045096
+      },
+      {
+        "executionId": "73e381e0-bc37-4949-8812-33d0fe2e76d3",
+        "chatSessionId": "sess_81082f68-2df7-4a25-99ac-6757e34f0327",
+        "timestamp": 1796301228427
+      }
+    ],
+    "8.4 Wire views into the page": [
+      {
+        "executionId": "73e381e0-bc37-4949-8812-33d0fe2e76d3",
+        "chatSessionId": "sess_81082f68-2df7-4a25-99ac-6757e34f0327",
+        "timestamp": 1796301232609
+      },
+      {
+        "executionId": "73e381e0-bc37-4949-8812-33d0fe2e76d3",
+        "chatSessionId": "sess_81082f68-2df7-4a25-99ac-6757e34f0327",
+        "timestamp": 1796301315395
+      }
+    ],
+    "8. Build the UI": [
+      {
+        "executionId": "73e381e0-bc37-4949-8812-33d0fe2e76d3",
+        "chatSessionId": "sess_81082f68-2df7-4a25-99ac-6757e34f0327",
+        "timestamp": 1796301315649
+      }
+    ]
+  }
+}
