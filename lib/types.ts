@@ -39,7 +39,19 @@ export interface StudySetEntry {
   sessionNumber: number; // sessions started for this Study_Set, starts at 0
 }
 
+/** One finished quiz session, saved when the session summary is shown. */
+export interface QuizSessionRecord {
+  id: string;
+  completedAt: string; // ISO timestamp
+  studySetId: string;
+  studySetTitle: string;
+  answered: number;
+  correct: number;
+}
+
 export interface StoredData {
   version: 1;
   studySets: StudySetEntry[];
+  /** Optional so data saved before quiz history existed still loads. */
+  sessions?: QuizSessionRecord[];
 }

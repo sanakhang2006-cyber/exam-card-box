@@ -1,266 +1,81 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import NotesView from "./components/NotesView";
-import CheatSheetView from "./components/CheatSheetView";
-import QuizView from "./components/QuizView";
-import { initBoxState } from "@/lib/quiz-engine";
-import { load, removeStudySet, save } from "@/lib/progress-store";
-import type { StoredData, StudySet, StudySetEntry } from "@/lib/types";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRouter } from "next/navigation";
+import styles from "./entrance.module.css";
 
-type View = "input" | "notes" | "quiz" | "cheat";
+// Fixed values (not random) so server and client render the same markup.
+const DUST = Array.from({ length: 24 }, (_, i) => ({
+  x: `${(i * 37 + 11) % 100}%`,
+  s: `${2 + (i % 3)}px`,
+  d: `${14 + ((i * 7) % 16)}s`,
+  delay: `${-((i * 5) % 20)}s`,
+  dx: `${((i % 5) - 2) * 30}px`,
+}));
 
-const EMPTY: StoredData = { version: 1, studySets: [] };
+export default function Entrance() {
+  const router = useRouter();
+  const [leaving, setLeaving] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-const NAV: { view: Exclude<View, "input">; label: string }[] = [
-  { view: "notes", label: "Notes" },
-  { view: "quiz", label: "Quiz" },
-  { view: "cheat", label: "Cheat Sheet" },
-];
-
-export default function Home() {
-  const [data, setData] = useState<StoredData>(EMPTY);
-  const [corrupt, setCorrupt] = useState(false);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [view, setView] = useState<View>("input");
-  const [truncated, setTruncated] = useState(false);
-
-  const [file, setFile] = useState<File | null>(null);
-  const [fileKey, setFileKey] = useState(0);
-  const [text, setText] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  // Load saved data after mount (localStorage is not available during SSR).
   useEffect(() => {
-    const result = load();
-    setData(result.data);
-    setCorrupt(result.corrupt);
-    const first = result.data.studySets[0];
-    if (first) {
-      setActiveId(first.studySet.id);
-      setView("notes");
-    }
-  }, []);
-
-  // Always holds the latest data so rapid quiz updates never use a stale copy.
-  const dataRef = useRef(data);
-  dataRef.current = data;
-
-  const active = data.studySets.find((e) => e.studySet.id === activeId) ?? null;
-
-  function persist(next: StoredData) {
-    dataRef.current = next;
-    setData(next);
-    save(next);
-  }
-
-  // Quiz progress: replace the matching entry and save synchronously (Req 5.10).
-  const handleEntryChange = useCallback((entry: StudySetEntry) => {
-    const current = dataRef.current;
-    const next: StoredData = {
-      ...current,
-      studySets: current.studySets.map((e) =>
-        e.studySet.id === entry.studySet.id ? entry : e
-      ),
+    router.prefetch("/archive");
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
     };
-    dataRef.current = next;
-    setData(next);
-    save(next);
-  }, []);
+  }, [router]);
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (loading) return;
-    setError(null);
-    setLoading(true);
-    try {
-      let response: Response;
-      if (file) {
-        const form = new FormData();
-        form.append("file", file);
-        response = await fetch("/api/generate", { method: "POST", body: form });
-      } else {
-        response = await fetch("/api/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text }),
-        });
-      }
-
-      let body: {
-        studySet?: StudySet;
-        truncated?: boolean;
-        error?: { message?: string };
-      } | null = null;
-      try {
-        body = await response.json();
-      } catch {
-        body = null;
-      }
-
-      if (!response.ok || !body?.studySet) {
-        setError(body?.error?.message ?? "Something went wrong. Please try again.");
-        return; // keep the input text for resubmission (Req 2.6)
-      }
-
-      const studySet = body.studySet;
-      const entry = {
-        studySet,
-        boxState: initBoxState(studySet.quizCards),
-        sessionNumber: 0,
-      };
-      persist({ ...data, studySets: [entry, ...data.studySets] });
-      setActiveId(studySet.id);
-      setTruncated(body.truncated === true);
-      setView("notes");
-      setText("");
-      setFile(null);
-      setFileKey((k) => k + 1);
-    } catch {
-      setError("Could not reach the server. Check your connection and try again.");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function handleDelete(studySet: StudySet) {
-    const label = studySet.notes.title || "this study set";
-    if (!window.confirm(`Delete "${label}" and its quiz progress?`)) return;
-    const next = removeStudySet(data, studySet.id);
-    persist(next);
-    if (studySet.id === activeId) {
-      setActiveId(null);
-      setTruncated(false);
-      setView("input");
-    }
-  }
-
-  function openSet(id: string) {
-    setActiveId(id);
-    setTruncated(false);
-    setView("notes");
+  function enter() {
+    if (leaving) return;
+    setLeaving(true);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    timer.current = setTimeout(() => router.push("/archive"), reduced ? 0 : 800);
   }
 
   return (
-    <>
-      <header className="app-header">
-        <h1>Exam Card Box</h1>
-        <nav className="nav" aria-label="Main">
-          {NAV.map(({ view: v, label }) => (
-            <button
-              key={v}
-              type="button"
-              disabled={!active}
-              aria-current={view === v ? "page" : undefined}
-              onClick={() => setView(v)}
-            >
-              {label}
-            </button>
-          ))}
-          <button
-            type="button"
-            aria-current={view === "input" ? "page" : undefined}
-            onClick={() => setView("input")}
-          >
-            New study set
-          </button>
-        </nav>
-      </header>
+    <main className={styles.stage}>
+      <div className={styles.bg} aria-hidden="true" />
+      <div className={styles.arch} aria-hidden="true" />
+      <div className={styles.rays} aria-hidden="true" />
+      <div className={`${styles.fog} ${styles.fogHigh}`} aria-hidden="true" />
+      <div className={`${styles.fog} ${styles.fogLow}`} aria-hidden="true" />
+      <div className={`${styles.candle} ${styles.candleLeft}`} aria-hidden="true" />
+      <div className={`${styles.candle} ${styles.candleRight}`} aria-hidden="true" />
+      <div aria-hidden="true">
+        {DUST.map((p, i) => (
+          <span
+            key={i}
+            className={styles.dust}
+            style={
+              {
+                "--x": p.x,
+                "--s": p.s,
+                "--d": p.d,
+                "--delay": p.delay,
+                "--dx": p.dx,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+      <div className={styles.vignette} aria-hidden="true" />
 
-      <main className="container">
-        {corrupt && (
-          <div className="banner notice" role="status">
-            Saved data could not be read; starting fresh.
-          </div>
-        )}
+      <div className={styles.content}>
+        <p className={styles.status} role="status">
+          <span className={styles.dot} aria-hidden="true" />
+          RESURRECTION PROTOCOL ACTIVATED
+        </p>
+        <h1 className={styles.title} data-text="THE HAUNTED ARCHIVE">
+          THE HAUNTED ARCHIVE
+        </h1>
+        <p className={styles.subtitle}>Your forgotten lectures have returned.</p>
+        <p className={styles.small}>Every forgotten lesson deserves a second life.</p>
+        <button type="button" className={styles.enter} onClick={enter} disabled={leaving}>
+          ENTER THE ARCHIVE
+        </button>
+      </div>
 
-        {view === "input" && (
-          <section aria-labelledby="input-heading">
-            <h2 id="input-heading">Create a study set</h2>
-            <form onSubmit={handleSubmit}>
-              <label className="field">
-                <span>Upload a PDF or .pptx file (max 10 MB)</span>
-                <input
-                  key={fileKey}
-                  type="file"
-                  accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation"
-                  disabled={loading}
-                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                />
-              </label>
-              <label className="field">
-                <span>Or paste your text</span>
-                <textarea
-                  value={text}
-                  disabled={loading}
-                  onChange={(e) => setText(e.target.value)}
-                />
-              </label>
-
-              {error && (
-                <div className="banner error" role="alert">
-                  {error}
-                </div>
-              )}
-
-              <button type="submit" className="primary" disabled={loading || (!file && !text.trim())}>
-                Generate
-              </button>
-
-              {loading && (
-                <div className="progress" role="status">
-                  <span className="spinner" aria-hidden="true" />
-                  Generating your study set…
-                </div>
-              )}
-            </form>
-
-            {data.studySets.length > 0 && (
-              <section aria-labelledby="saved-heading" style={{ marginTop: "2rem" }}>
-                <h2 id="saved-heading">Saved study sets</h2>
-                <ul className="saved-list">
-                  {data.studySets.map(({ studySet }) => (
-                    <li key={studySet.id}>
-                      <span className="title">
-                        {studySet.notes.title || "Untitled"}{" "}
-                        <span className="muted">
-                          ({new Date(studySet.createdAt).toLocaleDateString()})
-                        </span>
-                      </span>
-                      <span className="actions">
-                        <button type="button" onClick={() => openSet(studySet.id)}>
-                          Open
-                        </button>
-                        <button type="button" className="danger" onClick={() => handleDelete(studySet)}>
-                          Delete
-                        </button>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </section>
-        )}
-
-        {view !== "input" && active && (
-          <section aria-labelledby="study-heading">
-            {truncated && (
-              <div className="banner notice" role="status">
-                Your text was longer than 30000 characters and was truncated to 30000 characters.
-              </div>
-            )}
-            <h2 id="study-heading">{active.studySet.notes.title || "Study set"}</h2>
-            {view === "notes" && <NotesView notes={active.studySet.notes} />}
-            {view === "quiz" && <QuizView entry={active} onChange={handleEntryChange} />}
-            {view === "cheat" && <CheatSheetView cheatSheet={active.studySet.cheatSheet} />}
-            <button type="button" className="danger" onClick={() => handleDelete(active.studySet)}>
-              Delete this study set
-            </button>
-          </section>
-        )}
-      </main>
-    </>
+      <div className={`${styles.fade} ${leaving ? styles.fadeOn : ""}`} aria-hidden="true" />
+    </main>
   );
 }

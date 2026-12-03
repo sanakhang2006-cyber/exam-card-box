@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata = {
-  title: "Exam Card Box",
+  title: "The Haunted Archive",
   description: "Turn notes into a study set with Leitner-box quizzes.",
 };
 

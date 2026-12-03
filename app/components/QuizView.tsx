@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { recordAnswer, selectDueCards, summarize } from "../../lib/quiz-engine";
-import type { QuizCard, StudySetEntry } from "../../lib/types";
+import type { QuizCard, QuizSessionRecord, StudySetEntry } from "../../lib/types";
 
 export interface QuizViewProps {
   entry: StudySetEntry;
@@ -12,6 +12,8 @@ export interface QuizViewProps {
    * called after every answer, before the next card is shown (Req 5.10).
    */
   onChange: (entry: StudySetEntry) => void;
+  /** Called once when a session with at least one answer reaches the summary screen. */
+  onSessionComplete?: (record: QuizSessionRecord) => void;
 }
 
 const BOXES = [1, 2, 3, 4, 5] as const;
@@ -50,7 +52,7 @@ function BoxCounts({ entry }: { entry: StudySetEntry }) {
   );
 }
 
-export default function QuizView({ entry, onChange }: QuizViewProps) {
+export default function QuizView({ entry, onChange, onSessionComplete }: QuizViewProps) {
   const [session, setSession] = useState<Session | null>(null);
   // Latest entry, so consecutive answers never build on a stale prop.
   const entryRef = useRef(entry);
@@ -107,14 +109,23 @@ export default function QuizView({ entry, onChange }: QuizViewProps) {
   );
 
   const next = useCallback(() => {
-    setSession((s) => {
-      if (!s || s.selected === null) return s;
-      const index = s.index + 1;
-      return index >= s.cards.length
-        ? { ...s, finished: true }
-        : { ...s, index, selected: null };
+    if (!session || session.selected === null) return;
+    const index = session.index + 1;
+    if (index < session.cards.length) {
+      setSession({ ...session, index, selected: null });
+      return;
+    }
+    const study = entryRef.current.studySet;
+    onSessionComplete?.({
+      id: crypto.randomUUID(),
+      completedAt: new Date().toISOString(),
+      studySetId: study.id,
+      studySetTitle: study.notes.title || "Untitled",
+      answered: session.correct + session.incorrect,
+      correct: session.correct,
     });
-  }, []);
+    setSession({ ...session, finished: true });
+  }, [session, onSessionComplete]);
 
   // Number keys 1-4 answer; Enter on a focused option/button activates natively.
   useEffect(() => {

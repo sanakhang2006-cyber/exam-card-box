@@ -1,6 +1,10 @@
-import type { StoredData } from "./types";
+import { selectDueCards } from "./quiz-engine";
+import type { QuizSessionRecord, StoredData } from "./types";
 
 export const STORAGE_KEY = "exam-card-box:v1";
+
+/** Only the most recent sessions are kept. */
+export const MAX_SESSIONS = 50;
 
 export type DeserializeResult = { ok: true; data: StoredData } | { ok: false };
 
@@ -29,10 +33,33 @@ export function deserialize(json: string): DeserializeResult {
     ) {
       return { ok: false };
     }
-    return { ok: true, data: parsed as StoredData };
+    const data = parsed as StoredData;
+    // Quiz history is optional: missing or malformed history never makes the data corrupt.
+    const sessions = (parsed as { sessions?: unknown }).sessions;
+    if (sessions === undefined) return { ok: true, data };
+    return {
+      ok: true,
+      data: {
+        ...data,
+        sessions: Array.isArray(sessions) ? sessions.filter(isSessionRecord) : [],
+      },
+    };
   } catch {
     return { ok: false };
   }
+}
+
+function isSessionRecord(value: unknown): value is QuizSessionRecord {
+  if (typeof value !== "object" || value === null) return false;
+  const r = value as Record<string, unknown>;
+  return (
+    typeof r.id === "string" &&
+    typeof r.completedAt === "string" &&
+    typeof r.studySetId === "string" &&
+    typeof r.studySetTitle === "string" &&
+    typeof r.answered === "number" &&
+    typeof r.correct === "number"
+  );
 }
 
 function getStorage(): Storage | null {
@@ -78,4 +105,35 @@ export function removeStudySet(data: StoredData, studySetId: string): StoredData
     ...data,
     studySets: data.studySets.filter((e) => e.studySet.id !== studySetId),
   };
+}
+
+/** Returns new data with the record appended, keeping only the last MAX_SESSIONS. */
+export function addSession(data: StoredData, record: QuizSessionRecord): StoredData {
+  const sessions = [...(data.sessions ?? []), record].slice(-MAX_SESSIONS);
+  return { ...data, sessions };
+}
+
+/** Number of saved quiz sessions. Reads saved data when none is passed. */
+export function getQuizzesCompleted(data: StoredData = load().data): number {
+  return data.sessions?.length ?? 0;
+}
+
+/** Saved quiz sessions, newest first. Reads saved data when none is passed. */
+export function getSessionHistory(data: StoredData = load().data): QuizSessionRecord[] {
+  return [...(data.sessions ?? [])].sort((a, b) =>
+    b.completedAt.localeCompare(a.completedAt)
+  );
+}
+
+/**
+ * Cards due now across all study sets. Leitner scheduling here is per session,
+ * not per calendar day, so "due" means due in each set's next session
+ * (the same cards the Quiz view would offer). Reads saved data when none is passed.
+ */
+export function getCardsDueCount(data: StoredData = load().data): number {
+  return data.studySets.reduce(
+    (total, e) =>
+      total + selectDueCards(e.boxState, e.sessionNumber + 1, e.studySet.quizCards).length,
+    0
+  );
 }
