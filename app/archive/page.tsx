@@ -290,6 +290,17 @@ export default function Home() {
     );
   }
 
+  if (view === "quiz" && active) {
+    return (
+      <QuizView
+        entry={active}
+        onChange={handleEntryChange}
+        onSessionComplete={handleSessionComplete}
+        onNavigate={setView}
+      />
+    );
+  }
+
   return (
     <>
       <header className="app-header">
@@ -339,11 +350,6 @@ export default function Home() {
               </div>
             )}
             <h2 id="study-heading">{active.studySet.notes.title || "Study set"}</h2>
-            {view === "quiz" && <QuizView
-                entry={active}
-                onChange={handleEntryChange}
-                onSessionComplete={handleSessionComplete}
-              />}
             {view === "cheat" && <CheatSheetView cheatSheet={active.studySet.cheatSheet} />}
             <button type="button" className="danger" onClick={() => handleDelete(active.studySet)}>
               Delete this study set
