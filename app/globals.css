@@ -172,113 +172,8 @@ textarea {
   }
 }
 
-.saved-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.saved-list li {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.saved-list .title {
-  flex: 1 1 12rem;
-  overflow-wrap: anywhere;
-}
-
-.saved-list .actions {
-  display: flex;
-  gap: 0.5rem;
-}
-
 .muted {
   color: var(--muted);
-}
-
-/* ===== Notes and Cheat Sheet views (task 8.2) ===== */
-.notes-view h3,
-.cheat-view h3 {
-  margin: 0 0 0.75rem;
-  overflow-wrap: anywhere;
-}
-
-.notes-section {
-  margin-bottom: 1rem;
-}
-
-.notes-section h4,
-.cheat-section h4 {
-  margin: 0 0 0.25rem;
-}
-
-.notes-section ul,
-.cheat-section ul {
-  margin: 0;
-  padding-left: 1.25rem;
-}
-
-.cheat-toolbar {
-  margin-bottom: 0.75rem;
-}
-
-.cheat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 0.5rem 1rem;
-  font-size: 0.875rem;
-  line-height: 1.35;
-}
-
-.cheat-section {
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 0.5rem 0.75rem;
-  break-inside: avoid;
-  overflow-wrap: anywhere;
-}
-
-/* Search, reviewed checklist and progress (functional only; the visual redesign comes later). */
-.cheat-search {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-bottom: 0.75rem;
-}
-
-.cheat-search input {
-  padding: 0.5rem 0.6rem;
-  font: inherit;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-}
-
-.cheat-progress {
-  margin: 0 0 0.75rem;
-  color: var(--muted);
-}
-
-.cheat-empty {
-  margin: 0 0 0.75rem;
-  font-weight: 600;
-}
-
-.cheat-filtered-out {
-  display: none;
-}
-
-.cheat-reviewed {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-top: 0.4rem;
-  font-size: 0.85rem;
 }
 
 @media print {
@@ -311,42 +206,6 @@ textarea {
   .container {
     max-width: none;
     padding: 0;
-  }
-
-  /* The whole cheat sheet prints as real text over as many pages as it needs. */
-  .cheat-view {
-    font-family: Georgia, "Times New Roman", serif;
-    color: #1e1a14;
-  }
-
-  .cheat-view h3,
-  .cheat-section h4 {
-    break-after: avoid;
-    page-break-after: avoid;
-  }
-
-  .cheat-grid {
-    display: block;
-    font-size: 10.5pt;
-    line-height: 1.4;
-  }
-
-  .cheat-section {
-    margin-bottom: 6pt;
-    padding: 4pt 8pt;
-    border-color: #555;
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-
-  /* A search never shortens the printout. */
-  .cheat-filtered-out {
-    display: block;
-  }
-
-  .cheat-view mark {
-    background: none;
-    color: inherit;
   }
 }
 

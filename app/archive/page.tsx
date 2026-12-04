@@ -290,6 +290,21 @@ export default function Home() {
     );
   }
 
+  if (view === "history") {
+    return (
+      <HistoryView
+        sessions={getSessionHistory(data)}
+        corrupt={corrupt}
+        hasActive={!!active}
+        onNavigate={setView}
+      />
+    );
+  }
+
+  if (view === "cheat" && active) {
+    return <CheatSheetView entry={active} onChange={handleEntryChange} onNavigate={setView} />;
+  }
+
   if (view === "quiz" && active) {
     return (
       <QuizView
@@ -319,7 +334,6 @@ export default function Home() {
           ))}
           <button
             type="button"
-            aria-current={view === "history" ? "page" : undefined}
             onClick={() => setView("history")}
           >
             History
@@ -340,9 +354,8 @@ export default function Home() {
           </div>
         )}
 
-        {view === "history" && <HistoryView sessions={getSessionHistory(data)} />}
 
-        {view !== "history" && active && (
+        {active && (
           <section aria-labelledby="study-heading">
             {truncated && (
               <div className="banner notice" role="status">
@@ -350,7 +363,6 @@ export default function Home() {
               </div>
             )}
             <h2 id="study-heading">{active.studySet.notes.title || "Study set"}</h2>
-            {view === "cheat" && <CheatSheetView entry={active} onChange={handleEntryChange} />}
             <button type="button" className="danger" onClick={() => handleDelete(active.studySet)}>
               Delete this study set
             </button>

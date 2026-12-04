@@ -39,7 +39,7 @@ function NavIcon({ name }: { name: string }) {
 
 export interface ArchiveSidebarProps {
   /** The page this sidebar sits on, shown as the active item. */
-  current: "input" | "vault" | "quiz";
+  current: "input" | "vault" | "quiz" | "cheat";
   /** Disables navigation, for example while a resurrection is running. */
   disabled?: boolean;
   hasActive: boolean;
@@ -53,7 +53,7 @@ export default function ArchiveSidebar({ current, disabled = false, hasActive, o
     { label: "Resurrection Chamber", icon: "upload", view: "input", here: current === "input" },
     { label: "Exam Cards / Notes", icon: "notes", view: "cards", needsSet: true, here: current === "vault" },
     { label: "Nightmare Quiz", icon: "quiz", view: "quiz", needsSet: true, here: current === "quiz" },
-    { label: "Survival Cheat Sheet", icon: "cheat", view: "cheat", needsSet: true, here: false },
+    { label: "Survival Cheat Sheet", icon: "cheat", view: "cheat", needsSet: true, here: current === "cheat" },
     { label: "History", icon: "history", view: "history", here: false },
   ];
 

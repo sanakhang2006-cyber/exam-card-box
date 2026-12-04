@@ -1,0 +1,743 @@
+﻿/* Survival Cheat Sheet: a wall of cursed cards. Follows .kiro/steering/haunted-theme.md.
+   Contrast: #efe3c6 on the near-black card #0e0a0a about 16:1; #1e1a14 on the gold highlight about 9:1;
+   #f2ead6 on burgundy #4a0e1a about 12:1; #e8dcc0 on the dark desk about 13:1. */
+.page {
+  --red: #8b0000;
+  --gold: #c9a24a;
+  --gold-dim: rgba(201, 162, 74, 0.55);
+  --teal: 31, 111, 107;
+  --text: #e8dcc0;
+  --dim: #b8ab8f;
+  --bone: #efe3c6;
+  --serif: var(--font-display), "Cinzel", "Trajan Pro", "Palatino Linotype", Georgia, serif;
+  --gothic: var(--font-arena), var(--font-display), "Cinzel", Georgia, serif;
+  /* Used by the shared sidebar (chamber.module.css). */
+  --stone:
+    radial-gradient(circle at 18% 25%, rgba(255, 255, 255, 0.03), transparent 40%),
+    repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.2) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, rgba(24, 15, 10, 0.97), rgba(10, 6, 4, 0.98));
+
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  color: var(--text);
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  overflow-x: hidden;
+  /* Very dark wooden desk in a crypt: planks, grain and burgundy shadows. */
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 100%, rgba(74, 14, 26, 0.35), transparent 70%),
+    repeating-linear-gradient(90deg, transparent 0 210px, rgba(0, 0, 0, 0.55) 210px 213px),
+    repeating-radial-gradient(ellipse 150px 26px at 35% 55%, rgba(0, 0, 0, 0.14) 0 3px, transparent 3px 10px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 8px, rgba(255, 200, 150, 0.02) 8px 9px, transparent 9px 21px),
+    linear-gradient(180deg, #140b07, #0c0705 55%, #050302);
+  background-attachment: fixed;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Scene ---------- */
+.moon,
+.glow,
+.fog,
+.dustLayer,
+.vignette {
+  position: fixed;
+  pointer-events: none;
+  z-index: 0;
+}
+.moon {
+  inset: 0;
+  background: radial-gradient(ellipse 55% 40% at 55% -5%, rgba(var(--teal), 0.24), transparent 70%);
+}
+.glow {
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 170, 80, 0.22) 0%, rgba(255, 130, 50, 0.09) 32%, transparent 68%);
+  animation: candleGlow 5s steps(1, end) infinite;
+}
+.glowL { left: -22vmax; bottom: -22vmax; }
+.glowR { right: -24vmax; top: -24vmax; animation-duration: 6.4s; animation-delay: -2s; }
+@keyframes candleGlow {
+  0%, 100% { opacity: 1; }
+  14% { opacity: 0.8; }
+  27% { opacity: 0.95; }
+  46% { opacity: 0.74; }
+  63% { opacity: 1; }
+  81% { opacity: 0.85; }
+}
+.fog {
+  left: -25%;
+  width: 150%;
+  filter: blur(42px);
+  background:
+    radial-gradient(ellipse at 30% 50%, rgba(190, 185, 175, 0.45), transparent 60%),
+    radial-gradient(ellipse at 75% 60%, rgba(150, 130, 120, 0.35), transparent 55%);
+  animation: drift 60s linear infinite alternate;
+}
+.fogBack { top: 25%; height: 40%; opacity: 0.08; animation-duration: 85s; animation-direction: alternate-reverse; }
+.fogFront { bottom: -10%; height: 42%; opacity: 0.3; }
+@keyframes drift {
+  from { transform: translateX(-8%); }
+  to { transform: translateX(8%); }
+}
+.dustLayer { inset: 0; overflow: hidden; }
+.dust {
+  position: absolute;
+  bottom: -6px;
+  left: var(--x);
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: rgba(255, 220, 170, 0.8);
+  box-shadow: 0 0 4px rgba(255, 200, 140, 0.5);
+  opacity: 0;
+  animation: float var(--d) linear var(--delay) infinite;
+}
+@keyframes float {
+  0% { transform: translate(0, 0); opacity: 0; }
+  15% { opacity: 0.45; }
+  100% { transform: translate(20px, -105vh); opacity: 0; }
+}
+.vignette {
+  inset: 0;
+  background: radial-gradient(ellipse 80% 75% at 55% 45%, transparent 38%, rgba(20, 2, 6, 0.7) 75%, rgba(0, 0, 0, 0.95) 100%);
+}
+/* A pair of red eyes in the dark corner, blinking now and then. */
+.eyes {
+  position: fixed;
+  right: 2.5%;
+  bottom: 9%;
+  z-index: 0;
+  display: flex;
+  gap: 10px;
+  pointer-events: none;
+}
+.eyes span {
+  width: 8px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ff1f1f;
+  box-shadow: 0 0 7px 2px rgba(255, 0, 0, 0.55);
+  opacity: 0;
+  animation: watch 11s ease-in-out infinite;
+}
+@keyframes watch {
+  0%, 30% { opacity: 0; }
+  36%, 58% { opacity: 0.8; transform: scaleY(1); }
+  60% { transform: scaleY(0.1); }
+  62%, 74% { opacity: 0.8; transform: scaleY(1); }
+  80%, 100% { opacity: 0; }
+}
+/* Failing candles: a quick dim of the whole screen about every 20 seconds. */
+.failFlicker {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: #000;
+  opacity: 0;
+  animation: failing 20s linear infinite;
+}
+@keyframes failing {
+  0%, 2.6%, 100% { opacity: 0; }
+  0.8% { opacity: 0.45; }
+  1.3% { opacity: 0.08; }
+  1.9% { opacity: 0.35; }
+}
+.cobweb { position: absolute; top: 0; width: clamp(64px, 9vw, 120px); height: auto; pointer-events: none; }
+.cobwebL { left: 0; }
+.cobwebR { right: 0; transform: scaleX(-1); }
+
+/* ---------- Shell ---------- */
+.main {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-width: 0;
+  max-width: 1400px;
+  padding: 1.75rem 2rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ---------- Controls ---------- */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1rem 1.25rem;
+}
+.search { display: flex; flex-direction: column; gap: 0.3rem; flex: 1 1 22rem; max-width: 34rem; }
+.search label { font-family: var(--serif); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.16em; color: var(--gold); }
+/* An old brass-framed ink field. */
+.searchInput {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  font: inherit;
+  color: #f2ead6;
+  background: linear-gradient(180deg, #0c0706, #030101);
+  border: 3px solid transparent;
+  border-radius: 4px;
+  background-clip: padding-box;
+  outline: 1px solid #6b5222;
+  box-shadow: 0 0 0 2px #b08a3e, 0 0 0 4px #4a3712, inset 0 2px 8px rgba(0, 0, 0, 0.9);
+  transition: box-shadow 0.25s ease;
+}
+.searchInput::placeholder { color: #a89c80; }
+.searchInput:focus-visible {
+  outline: 2px solid #f2ead6;
+  outline-offset: 5px;
+  box-shadow: 0 0 0 2px #d6ae58, 0 0 0 4px #4a3712, 0 0 18px rgba(201, 162, 74, 0.55), inset 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+/* The "N of M reviewed" counter as a small wax tag. */
+.tag {
+  position: relative;
+  margin: 0;
+  padding: 0.45rem 1rem 0.45rem 1.6rem;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  color: #f2ead6;
+  background: linear-gradient(180deg, #6e0a10, #3e0508);
+  border-radius: 3px 14px 14px 3px;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.tag::before {
+  content: "";
+  position: absolute;
+  left: 0.55rem;
+  top: 50%;
+  width: 0.45rem;
+  height: 0.45rem;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: #1a0304;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.printBtn {
+  padding: 0.65rem 1.2rem;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  color: #f2ead6;
+  background: linear-gradient(180deg, #5e080d, #300306);
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(139, 0, 0, 0.45);
+  transition: box-shadow 0.25s ease, transform 0.2s ease;
+}
+.printBtn:hover,
+.printBtn:focus-visible { box-shadow: 0 0 18px 4px rgba(178, 34, 34, 0.7); transform: translateY(-1px); }
+.printBtn:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+.sheetHead { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; text-align: center; }
+.title {
+  margin: 0;
+  font-family: var(--gothic);
+  font-weight: 400;
+  font-size: clamp(2rem, 4.4vw, 3.2rem);
+  letter-spacing: 0.04em;
+  color: #f2ead6;
+  text-shadow: 0 3px 0 #000, 0 0 22px rgba(190, 0, 10, 0.75);
+  overflow-wrap: anywhere;
+}
+.subtitle { margin: 0; font-style: italic; color: var(--dim); overflow-wrap: anywhere; }
+.empty { margin: 0; text-align: center; font-family: var(--serif); font-weight: 700; color: #ff9a8f; }
+
+/* ---------- Details strip (real data only) ---------- */
+.details {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.details div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.35rem 0.85rem;
+  background: rgba(10, 6, 5, 0.85);
+  border: 1px solid var(--gold-dim);
+  border-radius: 2px;
+}
+.details dt { font-family: var(--serif); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); }
+.details dd { margin: 0; font-weight: 600; color: #f2ead6; overflow-wrap: anywhere; }
+
+/* ---------- Card wall with the checklist on the right ---------- */
+.wall {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 17rem;
+  gap: 2rem;
+  align-items: start;
+}
+
+/* ---------- The last-minute checklist: an aged parchment scroll ---------- */
+.checklist {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 1.75rem;
+  margin: 0.9rem 0;
+  padding: 1.5rem 1.15rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  color: #1e1a14;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(120, 80, 30, 0.22), transparent 18%),
+    radial-gradient(circle at 82% 78%, rgba(110, 70, 25, 0.22), transparent 22%),
+    repeating-radial-gradient(circle at 40% 30%, rgba(90, 60, 25, 0.035) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 50% 45%, #f2e4c2, #e2cc9a 70%, #c9aa70);
+  /* Dark ornamental border and burnt edges. */
+  box-shadow:
+    inset 0 0 0 3px #f0e0bc,
+    inset 0 0 0 5px #3a2412,
+    inset 0 0 0 7px #e8d4a6,
+    inset 0 0 0 8px rgba(58, 36, 18, 0.6),
+    inset 0 0 26px 6px rgba(70, 35, 8, 0.45),
+    0 14px 26px rgba(0, 0, 0, 0.7);
+  animation: unroll 0.7s ease-out both;
+}
+/* Rolled ends of the scroll. */
+.checklist::before,
+.checklist::after {
+  content: "";
+  position: absolute;
+  left: -0.6rem;
+  right: -0.6rem;
+  height: 1.3rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #7a5a2a, #e9d4a2 45%, #b48f55 70%, #6a4c22);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.55);
+}
+.checklist::before { top: -0.75rem; }
+.checklist::after { bottom: -0.75rem; }
+@keyframes unroll {
+  from { opacity: 0; transform: translateY(-8px) scaleY(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.checkTitle {
+  margin: 0;
+  font-family: var(--gothic);
+  font-weight: 400;
+  font-size: 1.45rem;
+  line-height: 1.15;
+  text-align: center;
+  color: #4a0e1a;
+}
+.checkList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+.checkRow { display: flex; align-items: flex-start; gap: 0.5rem; }
+.checkHit { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+.checkInput { position: absolute; width: 1px; height: 1px; opacity: 0; }
+/* Empty box when unchecked; a tick drawn in dark red ink when checked. */
+.checkBox {
+  position: relative;
+  flex: 0 0 auto;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin-top: 0.2rem;
+  border: 2px solid #3a2412;
+  border-radius: 2px;
+  background: rgba(255, 248, 230, 0.55);
+}
+.checkInput:checked + .checkBox::after {
+  content: "";
+  position: absolute;
+  left: 0.28rem;
+  top: -0.05rem;
+  width: 0.38rem;
+  height: 0.72rem;
+  border-right: 3px solid #7a0d12;
+  border-bottom: 3px solid #7a0d12;
+  transform: rotate(40deg);
+}
+.checkInput:focus-visible + .checkBox { outline: 2px solid #7a0d12; outline-offset: 3px; }
+.checkInput:disabled + .checkBox { cursor: default; }
+.checkLink {
+  flex: 1;
+  min-width: 0;
+  padding: 0.1rem 0;
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: left;
+  color: #1e1a14;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.checkLink:hover { text-decoration: underline 1px #7a0d12; text-underline-offset: 3px; }
+.checkLink:focus-visible { outline: 2px solid #7a0d12; outline-offset: 2px; }
+/* Checked rows: slightly dimmed ink (still about 8:1 on the parchment), no strike-through. */
+.checkDone .checkLink,
+.checkDone .checkFinalLabel { color: #4a3f2e; }
+.checkFinal { margin-top: 0.35rem; padding-top: 0.5rem; border-top: 1px solid rgba(58, 36, 18, 0.45); }
+.checkFinalLabel { font-family: var(--serif); font-weight: 700; font-size: 0.92rem; color: #1e1a14; }
+.checkCount { margin: 0.2rem 0 0; text-align: center; font-family: var(--serif); font-weight: 700; font-size: 1.05rem; color: #1e1a14; }
+.checkBar { height: 5px; background: rgba(58, 36, 18, 0.25); border-radius: 3px; overflow: hidden; }
+.checkBar span { display: block; height: 100%; background: linear-gradient(90deg, #5e0a10, #b3161e); transition: width 0.4s ease; }
+.checkAll { margin: 0; text-align: center; font-weight: 700; color: #5e0a10; }
+.checkSeal { align-self: center; width: 3.2rem; height: auto; filter: drop-shadow(0 0 4px rgba(150, 20, 20, 0.35)); }
+.checkSealLit { animation: sealLit 2.4s ease-in-out infinite; }
+@keyframes sealLit {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(210, 30, 30, 0.65)); }
+  50% { filter: drop-shadow(0 0 16px rgba(240, 40, 40, 0.9)); }
+}
+
+/* ---------- The wall of cursed cards ---------- */
+.grid {
+  grid-column: 1;
+  grid-row: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 20rem));
+  justify-content: center;
+  gap: 2.25rem 2rem;
+}
+/* Cards are dealt in from the fog, one after another. */
+.slot {
+  perspective: 1200px;
+  animation: deal 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: min(calc(var(--i) * 110ms), 1.4s);
+}
+@keyframes deal {
+  from { opacity: 0; transform: translate(-40px, 60px) rotate(-8deg) scale(0.92); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.filteredOut { display: none; }
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 30rem;
+  color: var(--bone);
+  cursor: pointer;
+  /* Near-black cracked stone. */
+  background:
+    linear-gradient(115deg, transparent 48.6%, rgba(0, 0, 0, 0.7) 49%, rgba(140, 120, 100, 0.07) 49.4%, transparent 49.9%),
+    linear-gradient(28deg, transparent 70.4%, rgba(0, 0, 0, 0.65) 70.9%, rgba(140, 120, 100, 0.06) 71.2%, transparent 71.7%),
+    linear-gradient(160deg, transparent 22.3%, rgba(0, 0, 0, 0.6) 22.8%, transparent 23.4%),
+    repeating-radial-gradient(circle at 30% 40%, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 5px),
+    radial-gradient(ellipse at 50% 30%, #1a1212, #0e0a0a 60%, #070505);
+  /* Thick blood-red and antique-gold frame. */
+  border: 4px solid #5e0a10;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 0 5px #2a0407, inset 0 0 36px rgba(0, 0, 0, 0.95), 0 16px 30px rgba(0, 0, 0, 0.75);
+  transition: transform 0.35s ease;
+}
+/* Gold corner pieces. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--gold), var(--gold)) top left / 24px 3px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) top left / 3px 24px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) top right / 24px 3px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) top right / 3px 24px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom left / 24px 3px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom left / 3px 24px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom right / 24px 3px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) bottom right / 3px 24px no-repeat;
+}
+/* A slow red heartbeat in the frame, on a different timing for each card. */
+.card::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 8px;
+  pointer-events: none;
+  animation: beat var(--hb, 2.4s) ease-in-out infinite;
+}
+@keyframes beat {
+  0%, 45%, 100% { box-shadow: 0 0 14px 2px rgba(150, 0, 10, 0.35); }
+  10% { box-shadow: 0 0 28px 6px rgba(215, 10, 20, 0.7); }
+  20% { box-shadow: 0 0 16px 3px rgba(160, 0, 10, 0.4); }
+  30% { box-shadow: 0 0 24px 5px rgba(205, 10, 20, 0.6); }
+}
+/* Reviewed: a calm green-teal glow instead of the red heartbeat. */
+.cardReviewed::after { animation: calm 6s ease-in-out infinite; }
+@keyframes calm {
+  0%, 100% { box-shadow: 0 0 16px 3px rgba(var(--teal), 0.45); }
+  50% { box-shadow: 0 0 24px 5px rgba(60, 170, 160, 0.55); }
+}
+/* Hover or keyboard focus: lift, slight 3D tilt, stronger red glow, flickering art. */
+.card:hover,
+.card:focus-visible { transform: translateY(-10px) rotateX(5deg) rotateY(-5deg); }
+.card:focus-visible { outline: 2px solid #f2ead6; outline-offset: 5px; }
+.card:hover::after,
+.card:focus-visible::after { animation: none; box-shadow: 0 0 36px 9px rgba(225, 20, 25, 0.75); }
+.cardReviewed:hover::after,
+.cardReviewed:focus-visible::after { box-shadow: 0 0 34px 8px rgba(60, 180, 170, 0.7); }
+.card:hover .artImg,
+.card:focus-visible .artImg { animation: artFlicker 1.1s steps(1, end) infinite; }
+@keyframes artFlicker {
+  0%, 100% { opacity: 1; }
+  20% { opacity: 0.7; }
+  45% { opacity: 0.95; }
+  70% { opacity: 0.6; }
+}
+
+.strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 5px 5px 0;
+  padding: 0.5rem 0.9rem;
+  background: linear-gradient(180deg, #4a0e1a, #2a0610);
+  border-bottom: 2px solid var(--gold);
+}
+.numeral { font-family: var(--gothic); font-size: 1.7rem; line-height: 1; color: var(--gold); text-shadow: 0 2px 0 #000; }
+.emblem { width: 2.1rem; height: 2.1rem; filter: drop-shadow(0 0 4px rgba(201, 162, 74, 0.4)); }
+/* The emblem's eyes blink now and then, each card at its own moment. */
+.eyeDot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blinkEye 7s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.9s);
+}
+@keyframes blinkEye {
+  0%, 88%, 100% { transform: scaleY(1); }
+  91% { transform: scaleY(0.1); }
+  94% { transform: scaleY(1); }
+}
+
+/* Small art window: the image is dark, red-tinted and vignetted; no text sits on it. */
+.art {
+  position: relative;
+  height: 7.5rem;
+  margin: 0.7rem 0.85rem 0;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--gold-dim);
+}
+.artImg { object-fit: cover; filter: brightness(0.45) sepia(0.6) saturate(2) hue-rotate(-25deg) contrast(1.1); }
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.85) 100%),
+    linear-gradient(rgba(120, 0, 10, 0.25), rgba(120, 0, 10, 0.25));
+}
+
+.body { flex: 1; padding: 0.9rem 1.15rem 0.4rem; }
+.heading {
+  margin: 0 0 0.55rem;
+  font-family: var(--gothic);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  color: #f2ead6;
+  text-shadow: 0 2px 0 #000, 0 0 12px rgba(190, 0, 10, 0.55);
+  overflow-wrap: anywhere;
+}
+.bullets { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.98rem; line-height: 1.65; color: var(--bone); }
+.bullets li { overflow-wrap: anywhere; }
+.bullets li::marker { color: #e0453a; }
+/* Search highlight, readable on the dark card. */
+.card mark {
+  padding: 0 0.12em;
+  color: #1e1a14;
+  background: #d6ae58;
+  border-radius: 2px;
+  text-decoration: underline 2px #8b0000;
+  text-underline-offset: 3px;
+}
+
+/* Reviewed: a wax-seal stamp checkbox, backed by a real (visually hidden) checkbox. */
+.foot { display: flex; justify-content: center; padding: 0.4rem 1rem 1.1rem; }
+.stamp {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--serif);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bone);
+  cursor: pointer;
+}
+.stampInput { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.stampMark {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2px dashed #c41e1e;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.45);
+  transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.stampInput:checked + .stampMark {
+  border-style: solid;
+  border-color: #e0453a;
+  background: radial-gradient(circle at 40% 35%, #b3161e, #6e0a10 70%);
+  box-shadow: 0 0 10px rgba(196, 30, 30, 0.6);
+  transform: rotate(-12deg);
+}
+.stampInput:checked + .stampMark::after { content: "\2713"; font-size: 1.05rem; color: #f2ead6; }
+.stampInput:focus-visible + .stampMark { outline: 2px solid #f2ead6; outline-offset: 3px; }
+/* The red REVIEWED seal stamped over the corner of a reviewed card. */
+.reviewedSeal {
+  position: absolute;
+  top: 3.4rem;
+  right: 0.3rem;
+  z-index: 4;
+  padding: 0.25rem 0.65rem;
+  font-family: var(--gothic);
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  color: #ff6a5f;
+  background: rgba(40, 0, 4, 0.8);
+  border: 3px double #c41e1e;
+  border-radius: 4px;
+  transform: rotate(16deg);
+  box-shadow: 0 0 12px rgba(196, 30, 30, 0.5);
+  pointer-events: none;
+}
+
+/* ---------- Large card in a native dialog ---------- */
+.dialog {
+  width: min(40rem, 94vw);
+  max-width: none;
+  max-height: 94vh;
+  padding: 0;
+  overflow: visible;
+  color: var(--bone);
+  background: transparent;
+  border: 0;
+}
+.dialog::backdrop { background: rgba(4, 1, 1, 0.84); }
+.dialogCard {
+  min-height: 0;
+  max-height: 90vh;
+  overflow-y: auto;
+  cursor: default;
+  animation: zoomIn 0.35s ease-out both;
+}
+@keyframes zoomIn {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+.dialogCard:hover { transform: none; }
+.dialogCard .art { height: 12rem; }
+.dialogCard .heading { font-size: 2.1rem; }
+.dialogCard .bullets { font-size: 1.12rem; line-height: 1.7; }
+.dialogClose {
+  align-self: center;
+  margin: 0 1rem 1.2rem;
+  padding: 0.55rem 1.4rem;
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #f2ead6;
+  background: linear-gradient(180deg, #5e080d, #300306);
+  border: 1px solid var(--gold);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.dialogClose:hover,
+.dialogClose:focus-visible { box-shadow: 0 0 16px 3px rgba(178, 34, 34, 0.7); }
+.dialogClose:focus-visible { outline: 2px solid #f2ead6; outline-offset: 3px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .wall { grid-template-columns: minmax(0, 1fr); }
+  .checklist { grid-column: 1; grid-row: auto; position: relative; top: auto; max-width: 34rem; width: 100%; justify-self: center; }
+  .grid { grid-column: 1; grid-row: auto; }
+}
+@media (max-width: 999px) {
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .main { grid-column: 1; grid-row: 2; padding: 1.25rem 1rem 2.5rem; }
+}
+@media (max-width: 760px) {
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
+  .card { min-height: 0; }
+  .cobweb { width: 52px; }
+  .eyes { gap: 7px; }
+  .eyes span { width: 6px; height: 3px; }
+  .reviewedSeal { font-size: 0.9rem; }
+  .dialogCard .heading { font-size: 1.7rem; }
+  .dialogCard .bullets { font-size: 1.05rem; }
+}
+
+/* ---------- Reduced motion: every animation, transition and the screen dimming off ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .glow, .fog, .dust, .eyes span, .slot, .card::after, .cardReviewed::after, .eyeDot, .dialogCard, .checklist, .checkSealLit { animation: none; }
+  .checkSealLit { filter: drop-shadow(0 0 10px rgba(210, 30, 30, 0.7)); }
+  .checkBar span { transition: none; }
+  .card:hover .artImg, .card:focus-visible .artImg { animation: none; }
+  .dust, .failFlicker { display: none; }
+  .eyes span { opacity: 0.6; }
+  .card::after { box-shadow: 0 0 16px 3px rgba(150, 0, 10, 0.4); }
+  .cardReviewed::after { box-shadow: 0 0 16px 3px rgba(var(--teal), 0.45); }
+  .card, .searchInput, .printBtn, .stampMark { transition: none; }
+  .card:hover, .card:focus-visible, .printBtn:hover, .printBtn:focus-visible { transform: none; }
+}
+
+/* ---------- Print: plain real text on white; a search never shortens it ---------- */
+@media print {
+  .page { display: block; min-height: 0; background: #fff; color: #1e1a14; }
+  .page > aside,
+  .moon, .glow, .fog, .dustLayer, .vignette, .eyes, .failFlicker, .cobweb,
+  .toolbar, .empty, .art, .emblem, .foot, .reviewedSeal, .dialog, .details, .checklist { display: none; }
+  .wall { display: block; }
+  .main { display: block; max-width: none; padding: 0; }
+  .sheetHead { margin-bottom: 6mm; }
+  .title { font-family: Georgia, "Times New Roman", serif; font-size: 20pt; font-weight: 700; color: #1e1a14; text-shadow: none; }
+  .subtitle { color: #4a3f2e; }
+  .grid { display: block; }
+  .slot { animation: none; margin-bottom: 7pt; break-inside: avoid; page-break-inside: avoid; }
+  .filteredOut { display: block; }
+  .card {
+    display: block;
+    height: auto;
+    min-height: 0;
+    color: #1e1a14;
+    background: #fff;
+    border: 1px solid #6b5a3a;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+    font-family: Georgia, "Times New Roman", serif;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .card::before, .card::after { display: none; }
+  .strip { display: block; margin: 0; padding: 5pt 8pt 0; background: none; border: 0; }
+  .numeral { font-family: Georgia, "Times New Roman", serif; font-size: 10pt; color: #5e1424; text-shadow: none; }
+  .body { padding: 2pt 8pt 6pt; }
+  .heading { font-family: Georgia, "Times New Roman", serif; font-size: 13pt; font-weight: 700; color: #1e1a14; text-shadow: none; break-after: avoid; page-break-after: avoid; }
+  .bullets { font-size: 10.5pt; line-height: 1.45; gap: 2pt; color: #1e1a14; }
+  .bullets li::marker { color: #1e1a14; }
+  .card mark { padding: 0; color: inherit; background: none; text-decoration: none; }
+}
