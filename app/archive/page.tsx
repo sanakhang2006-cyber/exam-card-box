@@ -37,10 +37,17 @@ export default function Home() {
     const result = load();
     setData(result.data);
     setCorrupt(result.corrupt);
-    const first = result.data.studySets[0];
-    if (first) {
-      setActiveId(first.studySet.id);
-      setView("notes");
+    // Optional deep link from the dashboard: /archive?view=quiz&set=<id>
+    const params = new URLSearchParams(window.location.search);
+    const wanted = params.get("view");
+    const chosen =
+      result.data.studySets.find((e) => e.studySet.id === params.get("set")) ??
+      result.data.studySets[0];
+    if (chosen) setActiveId(chosen.studySet.id);
+    if (wanted === "input" || wanted === "history") {
+      setView(wanted);
+    } else if (chosen) {
+      setView(wanted === "quiz" || wanted === "cheat" ? wanted : "notes");
     }
   }, []);
 

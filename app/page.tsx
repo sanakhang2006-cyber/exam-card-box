@@ -19,7 +19,7 @@ export default function Entrance() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    router.prefetch("/archive");
+    router.prefetch("/dashboard");
     return () => {
       if (timer.current) clearTimeout(timer.current);
     };
@@ -29,7 +29,7 @@ export default function Entrance() {
     if (leaving) return;
     setLeaving(true);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    timer.current = setTimeout(() => router.push("/archive"), reduced ? 0 : 800);
+    timer.current = setTimeout(() => router.push("/dashboard"), reduced ? 0 : 800);
   }
 
   return (
