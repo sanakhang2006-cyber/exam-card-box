@@ -120,20 +120,30 @@ const ART = {
   archivist: { src: "/art/archivist.png", width: 1145, height: 1374 },
 } as const;
 
-/** Banner artwork at the top of a feature card. */
-function CardArt({ art, alt, focus }: { art: keyof typeof ART; alt: string; focus: string }) {
-  const a = ART[art];
+/** Animated versions of the card art (public/art, verified GIF files). */
+const GIF = {
+  door: { src: "/art/gate.gif", width: 508, height: 336 },
+  book: { src: "/art/book.gif", width: 439, height: 390 },
+  archivist: { src: "/art/archivist.gif", width: 439, height: 390 },
+} as const;
+
+/** Banner artwork at the top of a feature card: the GIF, or the still PNG with reduced motion on. */
+function CardArt({ art, alt, focus }: { art: keyof typeof GIF; alt: string; focus: string }) {
+  const g = GIF[art];
   return (
     <div className={styles.cardArt}>
-      <Image
-        src={a.src}
-        width={a.width}
-        height={a.height}
-        alt={alt}
-        sizes="(max-width: 860px) 100vw, 30vw"
-        className={styles.cardImg}
-        style={{ objectPosition: focus }}
-      />
+      <picture className={styles.cardPicture}>
+        <source media="(prefers-reduced-motion: reduce)" srcSet={ART[art].src} />
+        <img
+          src={g.src}
+          width={g.width}
+          height={g.height}
+          alt={alt}
+          loading="lazy"
+          className={styles.cardImg}
+          style={{ objectPosition: focus }}
+        />
+      </picture>
     </div>
   );
 }

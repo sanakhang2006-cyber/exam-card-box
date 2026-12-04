@@ -571,6 +571,11 @@
   overflow: hidden;
   border-bottom: 1px solid var(--gold-dim);
 }
+.cardPicture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 .cardImg {
   width: 100%;
   height: 100%;
