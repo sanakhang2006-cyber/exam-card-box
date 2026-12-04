@@ -1,10 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import NotesView from "../components/NotesView";
 import CheatSheetView from "../components/CheatSheetView";
 import QuizView from "../components/QuizView";
 import HistoryView from "../components/HistoryView";
+import ResurrectionChamber, {
+  fileProblem,
+  isTextFile,
+  type ChamberResult,
+  type Phase,
+  type StudyView,
+} from "./ResurrectionChamber";
 import { initBoxState } from "@/lib/quiz-engine";
 import { addSession, getSessionHistory, load, removeStudySet, save } from "@/lib/progress-store";
 import type { QuizSessionRecord, StoredData, StudySet, StudySetEntry } from "@/lib/types";
@@ -12,6 +19,52 @@ import type { QuizSessionRecord, StoredData, StudySet, StudySetEntry } from "@/l
 type View = "input" | "notes" | "quiz" | "cheat" | "history";
 
 const EMPTY: StoredData = { version: 1, studySets: [] };
+
+interface GenerateResponse {
+  studySet?: StudySet;
+  truncated?: boolean;
+  error?: { message?: string };
+}
+
+/**
+ * POST to /api/generate (same endpoint and body as before). XMLHttpRequest is used instead of fetch
+ * because its upload "load" event tells us, truthfully, when the request body has been sent.
+ */
+function postGenerate(
+  body: XMLHttpRequestBodyInit,
+  json: boolean,
+  onSent: () => void
+): Promise<{ status: number; payload: GenerateResponse | null }> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/generate");
+    if (json) xhr.setRequestHeader("Content-Type", "application/json");
+    xhr.upload.addEventListener("load", onSent);
+    xhr.addEventListener("load", () => {
+      let payload: GenerateResponse | null = null;
+      try {
+        payload = JSON.parse(xhr.responseText) as GenerateResponse;
+      } catch {
+        payload = null;
+      }
+      resolve({ status: xhr.status, payload });
+    });
+    xhr.addEventListener("error", () => reject(new Error("network")));
+    xhr.addEventListener("abort", () => reject(new Error("aborted")));
+    xhr.send(body);
+  });
+}
+
+/** A study set is only shown as resurrected if the parts the result screen uses are really there. */
+function isUsableStudySet(s: StudySet | undefined): s is StudySet {
+  return (
+    !!s &&
+    typeof s.id === "string" &&
+    Array.isArray(s.quizCards) &&
+    Array.isArray(s.notes?.sections) &&
+    Array.isArray(s.cheatSheet?.sections)
+  );
+}
 
 const NAV: { view: Exclude<View, "input" | "history">; label: string }[] = [
   { view: "notes", label: "Notes" },
@@ -31,6 +84,10 @@ export default function Home() {
   const [text, setText] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [result, setResult] = useState<ChamberResult | null>(null);
+  const busyRef = useRef(false);
 
   // Load saved data after mount (localStorage is not available during SSR).
   useEffect(() => {
@@ -85,59 +142,95 @@ export default function Home() {
     save(next);
   }, []);
 
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    if (loading) return;
+  const canSubmit = !loading && (file ? fileProblem(file) === null : text.trim().length > 0);
+
+  async function handleSubmit() {
+    // The ref blocks a second click before React has re-rendered the disabled button.
+    if (busyRef.current || !canSubmit) return;
+    busyRef.current = true;
     setError(null);
+    setResult(null);
     setLoading(true);
+    const started = Date.now();
+    setStartedAt(started);
+    setPhase("reading");
     try {
-      let response: Response;
-      if (file) {
+      let body: XMLHttpRequestBodyInit;
+      let json = true;
+      if (file && isTextFile(file)) {
+        let fileText: string;
+        try {
+          fileText = await file.text();
+        } catch {
+          setError(`${file.name}: could not read this file`);
+          setPhase("error");
+          return;
+        }
+        body = JSON.stringify({ text: fileText });
+      } else if (file) {
         const form = new FormData();
         form.append("file", file);
-        response = await fetch("/api/generate", { method: "POST", body: form });
+        body = form;
+        json = false;
       } else {
-        response = await fetch("/api/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ text }),
-        });
+        body = JSON.stringify({ text });
       }
 
-      let body: {
-        studySet?: StudySet;
-        truncated?: boolean;
-        error?: { message?: string };
-      } | null = null;
-      try {
-        body = await response.json();
-      } catch {
-        body = null;
+      const { status, payload } = await postGenerate(body, json, () => setPhase("writing"));
+
+      if (status < 200 || status >= 300 || !isUsableStudySet(payload?.studySet)) {
+        setError(payload?.error?.message ?? "Something went wrong. Please try again.");
+        setPhase("error");
+        return; // keep the input for resubmission (Req 2.6)
       }
 
-      if (!response.ok || !body?.studySet) {
-        setError(body?.error?.message ?? "Something went wrong. Please try again.");
-        return; // keep the input text for resubmission (Req 2.6)
-      }
-
-      const studySet = body.studySet;
+      const studySet = payload.studySet;
       const entry = {
         studySet,
         boxState: initBoxState(studySet.quizCards),
         sessionNumber: 0,
       };
-      persist({ ...data, studySets: [entry, ...data.studySets] });
+      persist({ ...dataRef.current, studySets: [entry, ...dataRef.current.studySets] });
       setActiveId(studySet.id);
-      setTruncated(body.truncated === true);
-      setView("notes");
+      setTruncated(payload.truncated === true);
       setText("");
       setFile(null);
       setFileKey((k) => k + 1);
+      // Success is shown only now: the response was valid and the set has been saved.
+      setResult({
+        studySet,
+        truncated: payload.truncated === true,
+        seconds: Math.round((Date.now() - started) / 1000),
+      });
+      setPhase("done");
     } catch {
       setError("Could not reach the server. Check your connection and try again.");
+      setPhase("error");
     } finally {
+      busyRef.current = false;
       setLoading(false);
     }
+  }
+
+  function handleFile(next: File | null) {
+    setFile(next);
+    if (!next) setFileKey((k) => k + 1);
+    setError(null);
+    if (phase === "error") setPhase("idle");
+  }
+
+  function leaveChamber(next: StudyView) {
+    if (phase === "done") {
+      setPhase("idle");
+      setResult(null);
+    }
+    setView(next);
+  }
+
+  function newStudySet() {
+    setPhase("idle");
+    setResult(null);
+    setTruncated(false);
   }
 
   function handleDelete(studySet: StudySet) {
@@ -156,6 +249,32 @@ export default function Home() {
     setActiveId(id);
     setTruncated(false);
     setView("notes");
+  }
+
+  if (view === "input") {
+    return (
+      <ResurrectionChamber
+        corrupt={corrupt}
+        file={file}
+        fileKey={fileKey}
+        onFile={handleFile}
+        text={text}
+        onText={setText}
+        canSubmit={canSubmit}
+        loading={loading}
+        phase={phase}
+        startedAt={startedAt}
+        error={error}
+        onSubmit={handleSubmit}
+        result={result}
+        onNewSet={newStudySet}
+        hasActive={!!active}
+        onNavigate={leaveChamber}
+        saved={data.studySets}
+        onOpenSet={openSet}
+        onDelete={handleDelete}
+      />
+    );
   }
 
   return (
@@ -183,7 +302,6 @@ export default function Home() {
           </button>
           <button
             type="button"
-            aria-current={view === "input" ? "page" : undefined}
             onClick={() => setView("input")}
           >
             New study set
@@ -198,78 +316,9 @@ export default function Home() {
           </div>
         )}
 
-        {view === "input" && (
-          <section aria-labelledby="input-heading">
-            <h2 id="input-heading">Create a study set</h2>
-            <form onSubmit={handleSubmit}>
-              <label className="field">
-                <span>Upload a PDF or .pptx file (max 10 MB)</span>
-                <input
-                  key={fileKey}
-                  type="file"
-                  accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation"
-                  disabled={loading}
-                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                />
-              </label>
-              <label className="field">
-                <span>Or paste your text</span>
-                <textarea
-                  value={text}
-                  disabled={loading}
-                  onChange={(e) => setText(e.target.value)}
-                />
-              </label>
-
-              {error && (
-                <div className="banner error" role="alert">
-                  {error}
-                </div>
-              )}
-
-              <button type="submit" className="primary" disabled={loading || (!file && !text.trim())}>
-                Generate
-              </button>
-
-              {loading && (
-                <div className="progress" role="status">
-                  <span className="spinner" aria-hidden="true" />
-                  Generating your study set…
-                </div>
-              )}
-            </form>
-
-            {data.studySets.length > 0 && (
-              <section aria-labelledby="saved-heading" style={{ marginTop: "2rem" }}>
-                <h2 id="saved-heading">Saved study sets</h2>
-                <ul className="saved-list">
-                  {data.studySets.map(({ studySet }) => (
-                    <li key={studySet.id}>
-                      <span className="title">
-                        {studySet.notes.title || "Untitled"}{" "}
-                        <span className="muted">
-                          ({new Date(studySet.createdAt).toLocaleDateString()})
-                        </span>
-                      </span>
-                      <span className="actions">
-                        <button type="button" onClick={() => openSet(studySet.id)}>
-                          Open
-                        </button>
-                        <button type="button" className="danger" onClick={() => handleDelete(studySet)}>
-                          Delete
-                        </button>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </section>
-        )}
-
         {view === "history" && <HistoryView sessions={getSessionHistory(data)} />}
 
-        {view !== "input" && view !== "history" && active && (
+        {view !== "history" && active && (
           <section aria-labelledby="study-heading">
             {truncated && (
               <div className="banner notice" role="status">
