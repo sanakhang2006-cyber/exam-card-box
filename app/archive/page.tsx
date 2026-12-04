@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import NotesView from "../components/NotesView";
 import CheatSheetView from "../components/CheatSheetView";
 import QuizView from "../components/QuizView";
 import HistoryView from "../components/HistoryView";
@@ -12,11 +11,12 @@ import ResurrectionChamber, {
   type Phase,
   type StudyView,
 } from "./ResurrectionChamber";
+import MemoryVault from "./MemoryVault";
 import { initBoxState } from "@/lib/quiz-engine";
 import { addSession, getSessionHistory, load, removeStudySet, save } from "@/lib/progress-store";
 import type { QuizSessionRecord, StoredData, StudySet, StudySetEntry } from "@/lib/types";
 
-type View = "input" | "notes" | "quiz" | "cheat" | "history";
+type View = "input" | "cards" | "notes" | "quiz" | "cheat" | "history";
 
 const EMPTY: StoredData = { version: 1, studySets: [] };
 
@@ -101,8 +101,8 @@ export default function Home() {
       result.data.studySets.find((e) => e.studySet.id === params.get("set")) ??
       result.data.studySets[0];
     if (chosen) setActiveId(chosen.studySet.id);
-    if (wanted === "input" || wanted === "history") {
-      setView(wanted);
+    if (wanted === "input" || wanted === "history" || wanted === "cards" || wanted === "notes") {
+      setView(wanted); // the Memory Vault shows its own empty state when there is no study set
     } else if (chosen) {
       setView(wanted === "quiz" || wanted === "cheat" ? wanted : "notes");
     }
@@ -277,6 +277,19 @@ export default function Home() {
     );
   }
 
+  if (view === "cards" || view === "notes") {
+    return (
+      <MemoryVault
+        entry={active}
+        sets={data.studySets}
+        tab={view}
+        onTab={setView}
+        onSelectSet={setActiveId}
+        onNavigate={setView}
+      />
+    );
+  }
+
   return (
     <>
       <header className="app-header">
@@ -326,7 +339,6 @@ export default function Home() {
               </div>
             )}
             <h2 id="study-heading">{active.studySet.notes.title || "Study set"}</h2>
-            {view === "notes" && <NotesView notes={active.studySet.notes} />}
             {view === "quiz" && <QuizView
                 entry={active}
                 onChange={handleEntryChange}

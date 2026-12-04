@@ -1,13 +1,12 @@
 ﻿"use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from "react";
 import type { StudySet, StudySetEntry } from "@/lib/types";
+import ArchiveSidebar, { type ArchiveView } from "./ArchiveSidebar";
 import styles from "./chamber.module.css";
 
-// TODO: point to the Exam Cards page when it is built
-export const EXAM_CARDS_HREF = "/archive?view=quiz";
+export const EXAM_CARDS_HREF = "/archive?view=cards";
 
 /** Same limit as the server (lib/input-handler MAX_FILE_BYTES); not imported to keep jszip out of the browser bundle. */
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
@@ -16,7 +15,7 @@ const ACCEPT =
   ".pdf,.pptx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain";
 
 export type Phase = "idle" | "reading" | "writing" | "done" | "error";
-export type StudyView = "notes" | "quiz" | "cheat" | "history";
+export type StudyView = ArchiveView;
 
 function extension(name: string): string {
   const m = /\.([^.]+)$/.exec(name.toLowerCase());
@@ -160,19 +159,9 @@ export default function ResurrectionChamber(props: ResurrectionChamberProps) {
     corrupt, file, fileKey, onFile, text, onText, canSubmit, loading, phase, startedAt,
     error, onSubmit, result, onNewSet, hasActive, onNavigate, saved, onOpenSet, onDelete,
   } = props;
-  const [menuOpen, setMenuOpen] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const problem = file ? fileProblem(file) : null;
-
-  const nav: { label: string; icon: string; view?: StudyView; needsSet?: boolean }[] = [
-    { label: "Dashboard", icon: "dashboard" },
-    { label: "Resurrection Chamber", icon: "upload" },
-    { label: "Exam Cards / Notes", icon: "notes", view: "notes", needsSet: true },
-    { label: "Nightmare Quiz", icon: "quiz", view: "quiz", needsSet: true },
-    { label: "Survival Cheat Sheet", icon: "cheat", view: "cheat", needsSet: true },
-    { label: "History", icon: "history", view: "history" },
-  ];
 
   function onDrag(e: DragEvent<HTMLDivElement>, over: boolean) {
     e.preventDefault();
@@ -211,51 +200,7 @@ export default function ResurrectionChamber(props: ResurrectionChamberProps) {
       </div>
       <div className={styles.vignette} aria-hidden="true" />
 
-      <aside className={styles.sidebar}>
-        <div className={styles.brandRow}>
-          <Link href="/" className={styles.brand}>THE HAUNTED ARCHIVE</Link>
-          <button
-            type="button"
-            className={styles.menuToggle}
-            aria-expanded={menuOpen}
-            aria-controls="chamber-nav"
-            onClick={() => setMenuOpen((o) => !o)}
-          >
-            <Icon name="menu" />
-            <span className={styles.srOnly}>Menu</span>
-          </button>
-        </div>
-        <nav id="chamber-nav" aria-label="Archive" className={`${styles.nav} ${menuOpen ? styles.navOpen : ""}`}>
-          <ul>
-            {nav.map((item) => {
-              const content = (<><Icon name={item.icon} /><span>{item.label}</span></>);
-              if (item.label === "Dashboard") {
-                return (<li key={item.label}><Link href="/dashboard" className={styles.navItem}>{content}</Link></li>);
-              }
-              if (!item.view) {
-                return (
-                  <li key={item.label}>
-                    <span className={`${styles.navItem} ${styles.navActive}`} aria-current="page">{content}</span>
-                  </li>
-                );
-              }
-              const view = item.view;
-              return (
-                <li key={item.label}>
-                  <button
-                    type="button"
-                    className={styles.navItem}
-                    disabled={loading || (item.needsSet && !hasActive)}
-                    onClick={() => onNavigate(view)}
-                  >
-                    {content}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </aside>
+      <ArchiveSidebar current="input" disabled={loading} hasActive={hasActive} onNavigate={onNavigate} />
 
       <main className={styles.main}>
         <header className={styles.header}>
