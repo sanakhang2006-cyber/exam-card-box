@@ -37,6 +37,8 @@ export interface StudySetEntry {
   studySet: StudySet;
   boxState: BoxState;
   sessionNumber: number; // sessions started for this Study_Set, starts at 0
+  /** Cheat sheet section indexes marked "Reviewed". Optional: older saved data has no such field. */
+  reviewedSections?: number[];
 }
 
 /** One finished quiz session, saved when the session summary is shown. */

@@ -1,5 +1,5 @@
 import { selectDueCards } from "./quiz-engine";
-import type { QuizSessionRecord, StoredData } from "./types";
+import type { QuizSessionRecord, StoredData, StudySetEntry } from "./types";
 
 export const STORAGE_KEY = "exam-card-box:v1";
 
@@ -33,7 +33,8 @@ export function deserialize(json: string): DeserializeResult {
     ) {
       return { ok: false };
     }
-    const data = parsed as StoredData;
+    const stored = parsed as StoredData;
+    const data: StoredData = { ...stored, studySets: stored.studySets.map(normalizeEntry) };
     // Quiz history is optional: missing or malformed history never makes the data corrupt.
     const sessions = (parsed as { sessions?: unknown }).sessions;
     if (sessions === undefined) return { ok: true, data };
@@ -47,6 +48,20 @@ export function deserialize(json: string): DeserializeResult {
   } catch {
     return { ok: false };
   }
+}
+
+function isIndexList(value: unknown): value is number[] {
+  return Array.isArray(value) && value.every((n) => Number.isInteger(n) && n >= 0);
+}
+
+/** reviewedSections is optional: a missing field is fine and a malformed one is dropped, never "corrupt". */
+function normalizeEntry(entry: StudySetEntry): StudySetEntry {
+  if (typeof entry !== "object" || entry === null) return entry;
+  const raw = (entry as { reviewedSections?: unknown }).reviewedSections;
+  if (raw === undefined || isIndexList(raw)) return entry;
+  const copy = { ...entry };
+  delete copy.reviewedSections;
+  return copy;
 }
 
 function isSessionRecord(value: unknown): value is QuizSessionRecord {
@@ -105,6 +120,14 @@ export function removeStudySet(data: StoredData, studySetId: string): StoredData
     ...data,
     studySets: data.studySets.filter((e) => e.studySet.id !== studySetId),
   };
+}
+
+/** Returns a new entry with one cheat sheet section marked (or unmarked) as reviewed. */
+export function setSectionReviewed(entry: StudySetEntry, sectionIndex: number, reviewed: boolean): StudySetEntry {
+  const set = new Set(entry.reviewedSections ?? []);
+  if (reviewed) set.add(sectionIndex);
+  else set.delete(sectionIndex);
+  return { ...entry, reviewedSections: [...set].sort((a, b) => a - b) };
 }
 
 /** Returns new data with the record appended, keeping only the last MAX_SESSIONS. */

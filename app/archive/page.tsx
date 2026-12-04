@@ -350,7 +350,7 @@ export default function Home() {
               </div>
             )}
             <h2 id="study-heading">{active.studySet.notes.title || "Study set"}</h2>
-            {view === "cheat" && <CheatSheetView cheatSheet={active.studySet.cheatSheet} />}
+            {view === "cheat" && <CheatSheetView entry={active} onChange={handleEntryChange} />}
             <button type="button" className="danger" onClick={() => handleDelete(active.studySet)}>
               Delete this study set
             </button>

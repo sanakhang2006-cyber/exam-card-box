@@ -244,10 +244,54 @@ textarea {
   overflow-wrap: anywhere;
 }
 
+/* Search, reviewed checklist and progress (functional only; the visual redesign comes later). */
+.cheat-search {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.cheat-search input {
+  padding: 0.5rem 0.6rem;
+  font: inherit;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.cheat-progress {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+}
+
+.cheat-empty {
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+}
+
+.cheat-filtered-out {
+  display: none;
+}
+
+.cheat-reviewed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+}
+
 @media print {
   @page {
     size: A4;
-    margin: 10mm;
+    margin: 14mm 12mm 16mm;
+
+    /* Page numbers where the browser supports @page margin boxes (for example Chrome 131+). */
+    @bottom-center {
+      content: "Page " counter(page) " of " counter(pages);
+      font: 9pt Georgia, "Times New Roman", serif;
+      color: #1e1a14;
+    }
   }
 
   .app-header,
@@ -269,22 +313,40 @@ textarea {
     padding: 0;
   }
 
+  /* The whole cheat sheet prints as real text over as many pages as it needs. */
   .cheat-view {
-    max-height: 277mm; /* A4 height 297mm minus margins */
-    overflow: hidden;
-    page-break-inside: avoid;
-    break-inside: avoid;
+    font-family: Georgia, "Times New Roman", serif;
+    color: #1e1a14;
+  }
+
+  .cheat-view h3,
+  .cheat-section h4 {
+    break-after: avoid;
+    page-break-after: avoid;
   }
 
   .cheat-grid {
-    grid-template-columns: repeat(2, 1fr);
-    font-size: 9pt;
-    line-height: 1.25;
+    display: block;
+    font-size: 10.5pt;
+    line-height: 1.4;
   }
 
   .cheat-section {
-    border-color: #000;
-    padding: 0.25rem 0.5rem;
+    margin-bottom: 6pt;
+    padding: 4pt 8pt;
+    border-color: #555;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* A search never shortens the printout. */
+  .cheat-filtered-out {
+    display: block;
+  }
+
+  .cheat-view mark {
+    background: none;
+    color: inherit;
   }
 }
 
